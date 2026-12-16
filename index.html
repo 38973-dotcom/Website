@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keratoconus Case Files & Outreach</title>
+  <style>
+    :root {
+      --paper: #fffaf5;
+      --surface: #ffffff;
+      --ink: #1e2433;
+      --muted: #5c667a;
+      --line: #e8dfd5;
+      --accent: #3b6e8c;
+      --accent-soft: #e7f1f7;
+      --coral: #d96b62;
+      --coral-soft: #fdeceb;
+      --mint: #2b8a68;
+      --mint-soft: #e6f5ef;
+      --butter: #c98a2e;
+      --butter-soft: #fdf4e4;
+      --lavender: #7a5ea8;
+      --lavender-soft: #f2edf9;
+      --shadow: 0 10px 26px rgba(30, 36, 51, 0.06);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: var(--paper);
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      line-height: 1.55;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Cutesy Ophthalmology Background Layer */
+    .oph-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.42;
+    }
+
+    .oph-item {
+      position: absolute;
+      animation: floatGentle 9s ease-in-out infinite;
+    }
+
+    .oph-item:nth-child(even) {
+      animation-duration: 12s;
+      animation-direction: reverse;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-10px) rotate(3deg);
+      }
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      animation: popIn 0.3s ease;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .emblem {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1.5px solid #c5dce9;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 3.2vw, 1.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .hud-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .hud-tile {
+      border-radius: 14px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--line);
+      background: #fdfbf8;
+    }
+
+    .hud-tile.case-tile {
+      background: var(--accent-soft);
+      border-color: #c8dfed;
+    }
+
+    .hud-tile.score-tile {
+      background: var(--butter-soft);
+      border-color: #f3dfb8;
+    }
+
+    .hud-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .hud-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .reset-btn {
+      width: 100%;
+      height: 100%;
+      min-height: 54px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .reset-btn:hover {
+      background: #f6f1eb;
+      transform: translateY(-1px);
+    }
+
+    .progress-box {
+      margin-top: 14px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-rail {
+      height: 9px;
+      border-radius: 999px;
+      background: #efe8df;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--mint));
+      transition: width 0.4s ease;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 620px) {
+      .info-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .info-box {
+      border-radius: 15px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--line);
+      background: #fdfbf8;
+    }
+
+    .info-box.prev {
+      background: #f4faf7;
+      border-color: #cbe6da;
+    }
+
+    .info-box.cure {
+      background: #f5f9fc;
+      border-color: #cde0ec;
+    }
+
+    .info-box h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .info-box.prev h3 {
+      color: var(--mint);
+    }
+
+    .info-box.cure h3 {
+      color: var(--accent);
+    }
+
+    .info-box p {
+      font-size: 0.9rem;
+      color: #2c3545;
+    }
+
+    .track-switch {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 620px) {
+      .track-switch {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .track-btn {
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 15px 16px;
+      text-align: left;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .track-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .track-btn.acad.active {
+      border-color: var(--lavender);
+      background: var(--lavender-soft);
+    }
+
+    .track-btn.comm.active {
+      border-color: var(--mint);
+      background: var(--mint-soft);
+    }
+
+    .track-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      background: #eef2f6;
+      color: var(--muted);
+    }
+
+    .track-btn.acad .track-tag {
+      background: var(--lavender-soft);
+      color: var(--lavender);
+    }
+
+    .track-btn.comm .track-tag {
+      background: var(--mint-soft);
+      color: var(--mint);
+    }
+
+    .track-title {
+      display: block;
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .track-sub {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .reassure-banner {
+      border-radius: 16px;
+      padding: 16px 18px;
+      background: linear-gradient(120deg, #e9f7f1 0%, #eef6fb 100%);
+      border: 1.5px solid #bfe3d4;
+      margin-bottom: 14px;
+    }
+
+    .reassure-banner h3 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--mint);
+      margin-bottom: 6px;
+    }
+
+    .reassure-banner p {
+      font-size: 0.94rem;
+      color: #233042;
+    }
+
+    .outreach-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+
+    .outreach-list li {
+      background: #fdfbf8;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+
+    .outreach-list strong {
+      color: var(--ink);
+    }
+
+    .case-banner {
+      background: linear-gradient(120deg, #fff5eb 0%, #f1f7fb 100%);
+      border: 1.5px solid #e2d8cc;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      animation: popIn 0.3s ease;
+    }
+
+    .case-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--lavender-soft);
+      color: var(--lavender);
+    }
+
+    .pts-rule {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .case-title {
+      font-size: clamp(1.18rem, 2.8vw, 1.48rem);
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .case-desc {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-top: 2px;
+    }
+
+    .section-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-top h2 {
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .pill-note {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .clue-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 620px) {
+      .clue-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .clue-btn {
+      border: 1.5px solid var(--line);
+      background: #fdfbf8;
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .clue-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .clue-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .clue-step {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .clue-title {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .clue-detail {
+      border: 1.5px solid #dde7ee;
+      background: #fcfdfe;
+      border-radius: 15px;
+      padding: 15px;
+      animation: popIn 0.22s ease;
+    }
+
+    .clue-detail h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .clue-detail p {
+      font-size: 0.94rem;
+      color: #2c3545;
+    }
+
+    .topo-card {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 13px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (min-width: 540px) {
+      .topo-card {
+        grid-template-columns: 145px 1fr;
+      }
+    }
+
+    .topo-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .topo-stat {
+      background: #f9f6f2;
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .topo-stat span {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .topo-stat strong {
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-choice {
+      width: 100%;
+      text-align: left;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 15px;
+      padding: 14px 15px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.18s ease;
+    }
+
+    .option-choice:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f7fbfe;
+      transform: translateX(3px);
+    }
+
+    .option-choice:disabled {
+      cursor: default;
+    }
+
+    .letter-tag {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--lavender-soft);
+      color: var(--lavender);
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .option-choice.correct {
+      border-color: var(--mint);
+      background: var(--mint-soft);
+    }
+
+    .option-choice.correct .letter-tag {
+      background: var(--mint);
+      color: #ffffff;
+    }
+
+    .option-choice.wrong {
+      border-color: var(--coral);
+      background: var(--coral-soft);
+    }
+
+    .option-choice.wrong .letter-tag {
+      background: var(--coral);
+      color: #ffffff;
+    }
+
+    .debrief-box {
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      animation: popIn 0.28s ease;
+    }
+
+    .debrief-box.correct-box {
+      border-color: #9ad8c0;
+      background: #f5fbf8;
+    }
+
+    .debrief-box.wrong-box {
+      border-color: #f1beb9;
+      background: #fff8f7;
+    }
+
+    .debrief-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .score-pill {
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--butter-soft);
+      color: var(--butter);
+    }
+
+    .debrief-text {
+      font-size: 0.94rem;
+      color: #263042;
+      margin-bottom: 14px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .primary-btn {
+      border: none;
+      border-radius: 13px;
+      padding: 12px 18px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--accent);
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .primary-btn:hover {
+      background: #2f5b75;
+      transform: translateY(-1px);
+    }
+
+    .secondary-btn {
+      border: 1.5px solid var(--line);
+      border-radius: 13px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: #f5f1eb;
+    }
+
+    .finish-card {
+      text-align: center;
+      padding: 26px 20px;
+    }
+
+    .finish-score {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: var(--accent);
+      margin: 10px 0;
+    }
+
+    .disclaimer {
+      margin-top: 20px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1.5px solid var(--line);
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <!-- Cutesy Ophthalmology Background -->
+  <div class="oph-bg" aria-hidden="true">
+    <svg class="oph-item" style="top: 6%; left: 5%;" width="74" height="44" viewBox="0 0 74 44">
+      <path d="M4 22 Q37 -4 70 22 Q37 48 4 22 Z" fill="#e7f1f7" stroke="#6c9bb8" stroke-width="2.5"/>
+      <circle cx="37" cy="22" r="10" fill="#b7d7ea" stroke="#3b6e8c" stroke-width="2"/>
+      <circle cx="37" cy="22" r="4.5" fill="#1e2433"/>
+      <circle cx="40" cy="19" r="1.8" fill="#ffffff"/>
+    </svg>
+
+    <svg class="oph-item" style="top: 14%; right: 6%;" width="86" height="36" viewBox="0 0 86 36">
+      <circle cx="22" cy="18" r="12" fill="#fdeceb" stroke="#d96b62" stroke-width="2.5"/>
+      <circle cx="64" cy="18" r="12" fill="#fdeceb" stroke="#d96b62" stroke-width="2.5"/>
+      <path d="M34 18 Q43 12 52 18" fill="none" stroke="#d96b62" stroke-width="2.5"/>
+      <line x1="2" y1="15" x2="10" y2="17" stroke="#d96b62" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="76" y1="17" x2="84" y2="15" stroke="#d96b62" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+
+    <svg class="oph-item" style="top: 44%; left: 3%;" width="66" height="66" viewBox="0 0 66 66">
+      <circle cx="33" cy="33" r="24" fill="none" stroke="#c98a2e" stroke-width="2" stroke-dasharray="4 4"/>
+      <circle cx="33" cy="33" r="13" fill="#fdf4e4" stroke="#c98a2e" stroke-width="2"/>
+      <circle cx="37" cy="37" r="5" fill="#d96b62"/>
+    </svg>
+
+    <svg class="oph-item" style="top: 52%; right: 4%;" width="68" height="68" viewBox="0 0 68 68">
+      <path d="M20 44 Q34 12 48 44" fill="none" stroke="#7a5ea8" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="34" cy="46" rx="18" ry="6" fill="#f2edf9" stroke="#7a5ea8" stroke-width="2"/>
+      <circle cx="34" cy="24" r="3" fill="#7a5ea8"/>
+    </svg>
+
+    <svg class="oph-item" style="bottom: 10%; left: 8%;" width="76" height="44" viewBox="0 0 76 44">
+      <path d="M5 22 Q38 0 71 22 Q38 44 5 22 Z" fill="#e6f5ef" stroke="#2b8a68" stroke-width="2.2"/>
+      <circle cx="38" cy="22" r="9" fill="#b4e3d2" stroke="#2b8a68" stroke-width="2"/>
+      <circle cx="38" cy="22" r="4" fill="#1e2433"/>
+      <circle cx="40.5" cy="19.5" r="1.6" fill="#ffffff"/>
+    </svg>
+
+    <svg class="oph-item" style="bottom: 14%; right: 9%;" width="64" height="64" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="20" fill="#e7f1f7" stroke="#3b6e8c" stroke-width="2"/>
+      <line x1="32" y1="6" x2="32" y2="58" stroke="#3b6e8c" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <line x1="6" y1="32" x2="58" y2="32" stroke="#3b6e8c" stroke-width="1.5" stroke-dasharray="3 3"/>
+    </svg>
+  </div>
+
+  <div class="page-wrap">
+    <!-- Top Hub: Prevention & Cure + Track Selection -->
+    <header class="card">
+      <div class="header-top">
+        <div class="title-group">
+          <div class="emblem">
+            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+              <path d="M2 14 Q14 3 26 14 Q14 25 2 14 Z" fill="#ffffff" stroke="#3b6e8c" stroke-width="2.2"/>
+              <circle cx="14" cy="14" r="5" fill="#3b6e8c"/>
+              <circle cx="15.8" cy="12.2" r="1.6" fill="#ffffff"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Keratoconus Prevention & Cure</h1>
+            <p class="subtitle">Choose your path below: Community Medicine Outreach or Academics Murder Mystery.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box prev">
+          <h3>Prevention</h3>
+          <p>Avoid eye rubbing, treat itchy eye allergies early with doctor-recommended drops, and schedule timely corneal checkups if glasses prescriptions keep changing.</p>
+        </div>
+        <div class="info-box cure">
+          <h3>Management & Vision Care</h3>
+          <p>While keratoconus is managed rather than "erased" overnight, modern treatments like corneal cross-linking (CXL), CAIRS ring segments, specialty/scleral lenses, and corneal transplants help protect and restore sight.</p>
+        </div>
+      </div>
+
+      <div class="track-switch">
+        <button type="button" class="track-btn comm" id="communityBtn">
+          <span class="track-tag">For Common People</span>
+          <span class="track-title">Community Medicine Outreach</span>
+          <span class="track-sub">Simple prevention steps, care guidance & reassuring doctor advice</span>
+        </button>
+
+        <button type="button" class="track-btn acad active" id="academicsBtn">
+          <span class="track-tag">Medical & Optometry</span>
+          <span class="track-title">Academics</span>
+          <span class="track-sub">Enter the Keratoconus Murder Mystery case files & quiz</span>
+        </button>
+      </div>
+
+      <div id="academicsHud">
+        <div class="hud-row" style="margin-top: 14px;">
+          <div class="hud-tile case-tile">
+            <div class="hud-label">Case File</div>
+            <div class="hud-value" id="caseCounter">1 / 4</div>
+          </div>
+          <div class="hud-tile score-tile">
+            <div class="hud-label">Score</div>
+            <div class="hud-value" id="scoreCounter">0 pts</div>
+          </div>
+          <div>
+            <button class="reset-btn" id="restartBtn" type="button">Reset Quiz</button>
+          </div>
+        </div>
+
+        <div class="progress-box">
+          <div class="progress-top">
+            <span>Cases Completed</span>
+            <span id="progressLabel">0%</span>
+          </div>
+          <div class="progress-rail">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="mainContent"></main>
+
+    <footer class="disclaimer">
+      <strong>Educational Notice:</strong> This resource is for awareness and learning and does not replace personalized medical advice from a qualified ophthalmologist or optometrist.
+    </footer>
+  </div>
+
+  <script>
+    const CASES = [
+      {
+        id: 1,
+        tag: "Case 1 of 4 • Murder Mystery Quiz",
+        title: "The Track Sprinter With Shifting Cylinder",
+        subtitle: "Teenage athlete with allergy-related eye rubbing and progressive steepening",
+        clues: {
+          history: {
+            tab: "Patient History",
+            heading: "Clue 1: Patient History",
+            body: "16-year-old sprinter with seasonal eye allergies who rubs both eyes frequently after outdoor workouts. Astigmatism increased by +1.75 D over the past 6 months."
+          },
+          tomography: {
+            tab: "Pentacam / Topo",
+            heading: "Clue 2: Pentacam / Tomography",
+            body: "Inferior-temporal cone steepening with confirmed progression on repeat scans. Kmax steepened from 46.8 D to 49.4 D in 6 months.",
+            kmax: "49.4 D (Progressive)",
+            pachymetry: "448 µm",
+            spotX: 106,
+            spotY: 90,
+            color: "#d96b62"
+          },
+          slitlamp: {
+            tab: "Slit-Lamp",
+            heading: "Clue 3: Slit-Lamp Findings",
+            body: "Central cornea is clear with no central scar or hydrops. Mild inferior Fleischer ring present; stromal clarity preserved."
+          },
+          lens: {
+            tab: "Lens Trial",
+            heading: "Clue 4: Contact Lens Trial",
+            body: "Patient still sees 20/25 with trial correction and tolerates diagnostic lenses comfortably, but active steepening needs stabilization."
+          }
+        },
+        options: [
+          "Corneal Cross-Linking (CXL)",
+          "CAIRS (Corneal Allogeneic Intrastromal Ring Segments)",
+          "Scleral / Specialty Contact Lenses",
+          "Donor Cornea (DALK or PKP)"
+        ],
+        correctIndex: 0,
